@@ -1,0 +1,8 @@
+{
+  "name": "OmniVault - Desktop Workspace",
+  "description": "Desktop-optimized Android Markdown Knowledge Base and local-first SAF storage layer for ChromeOS and Googlebook OS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

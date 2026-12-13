@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth" data-theme="tokyo">
+<html lang="en" class="scroll-smooth" data-theme="nord">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OmniVault — Desktop Personal Knowledge Management for GooglebookOS</title>
+    <!-- OmniVault Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%2338BDF8' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpolyline points='23.5,27.5 32,37.5 40.5,27.5' fill='none' stroke='%23F8FAFC' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -18,9 +20,9 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
                     }
                 }
             }
@@ -28,32 +30,8 @@
     </script>
 
     <style>
-        /* Dynamic Theme Variables: Tokyo Night (Default), Nord Slate, Monochrome Light */
+        /* Nord Slate Theme */
         :root,
-        [data-theme="tokyo"] {
-            --bg-primary: #090A10;
-            --bg-secondary: #0F111A;
-            --bg-card: rgba(19, 22, 34, 0.78);
-            --bg-card-solid: #131622;
-            --bg-elevated: #191D2E;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(122, 162, 247, 0.35);
-            --text-primary: #F3F6FC;
-            --text-secondary: #A9B1D6;
-            --text-muted: #6C7599;
-            --accent-primary: #7AA2F7;
-            --accent-secondary: #9ECE6A;
-            --accent-tertiary: #BB9AF7;
-            --accent-glow: rgba(122, 162, 247, 0.18);
-            --accent-glow-2: rgba(158, 206, 106, 0.14);
-            --nav-bg: rgba(9, 10, 16, 0.82);
-            --canvas-node: rgba(122, 162, 247, 0.85);
-            --canvas-edge: rgba(122, 162, 247, 0.22);
-            --canvas-label: rgba(169, 177, 214, 0.55);
-            --cta-text: #090A10;
-            --code-bg: rgba(122, 162, 247, 0.12);
-        }
-
         [data-theme="nord"] {
             --bg-primary: #1B2028;
             --bg-secondary: #232933;
@@ -78,35 +56,11 @@
             --code-bg: rgba(136, 192, 208, 0.14);
         }
 
-        [data-theme="light"] {
-            --bg-primary: #F8FAFC;
-            --bg-secondary: #F1F5F9;
-            --bg-card: rgba(255, 255, 255, 0.88);
-            --bg-card-solid: #FFFFFF;
-            --bg-elevated: #E2E8F0;
-            --border-subtle: rgba(15, 23, 42, 0.1);
-            --border-strong: rgba(37, 99, 235, 0.35);
-            --text-primary: #0F172A;
-            --text-secondary: #334155;
-            --text-muted: #64748B;
-            --accent-primary: #2563EB;
-            --accent-secondary: #059669;
-            --accent-tertiary: #7C3AED;
-            --accent-glow: rgba(37, 99, 235, 0.12);
-            --accent-glow-2: rgba(5, 150, 105, 0.1);
-            --nav-bg: rgba(248, 250, 252, 0.86);
-            --canvas-node: rgba(37, 99, 235, 0.75);
-            --canvas-edge: rgba(37, 99, 235, 0.18);
-            --canvas-label: rgba(51, 65, 85, 0.55);
-            --cta-text: #FFFFFF;
-            --code-bg: rgba(37, 99, 235, 0.09);
-        }
-
         body {
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            transition: background-color 0.35s ease, color 0.35s ease;
             overflow-x: hidden;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         }
 
         .theme-nav {
@@ -224,23 +178,20 @@
 </head>
 <body class="antialiased">
 
-    <!-- 1. TOP STICKY NAVIGATION BAR WITH LIVE THEME SWITCHER -->
+    <!-- 1. TOP STICKY NAVIGATION BAR -->
     <header class="sticky top-0 z-50 theme-nav border-b">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <!-- Brand Logo -->
-            <a href="#" class="flex items-center gap-2.5 group shrink-0">
-                <div class="w-9 h-9 rounded-xl p-[1.5px] transition-transform group-hover:scale-105" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
-                    <div class="w-full h-full rounded-[10.5px] flex items-center justify-center" style="background-color: var(--bg-primary);">
-                        <svg class="w-5 h-5" style="color: var(--accent-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                            <polyline points="2 17 12 22 22 17"></polyline>
-                            <polyline points="2 12 12 17 22 12"></polyline>
-                        </svg>
-                    </div>
-                </div>
+            <a href="#" class="flex items-center gap-3 group shrink-0">
+                <svg class="w-9 h-9 rounded-xl shrink-0 shadow-md transition-transform group-hover:scale-105" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="64" height="64" rx="15" fill="#0F172A"/>
+                    <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(136, 192, 208, 0.28)" stroke-width="1.5"/>
+                    <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linejoin="round"/>
+                    <polyline points="23.5,27.5 32,37.5 40.5,27.5" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 <div class="flex flex-col">
                     <span class="font-display font-extrabold text-base sm:text-lg tracking-tight leading-none" style="color: var(--text-primary);">OmniVault</span>
-                    <span class="text-[10px] font-mono tracking-wider uppercase mt-0.5" style="color: var(--text-muted);">PDX ByteWorks</span>
+                    <span class="font-sans text-[11px] font-semibold tracking-wider uppercase mt-1 leading-none" style="color: var(--text-muted);">Desktop Workspace</span>
                 </div>
             </a>
 
@@ -253,21 +204,14 @@
                 <a href="#pricing" class="hover:opacity-100 opacity-80 transition-opacity">Pricing</a>
             </nav>
 
-            <!-- Live Theme Switcher Pill Bar + CTA -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <div class="hidden sm:flex items-center p-1 rounded-full border text-xs font-medium" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);" role="group" aria-label="Workspace Theme Switcher">
-                    <button type="button" onclick="setSiteTheme('tokyo')" data-theme-btn="tokyo" class="theme-pill px-2.5 py-1 rounded-full transition-all font-semibold">
-                        Tokyo Night
-                    </button>
-                    <button type="button" onclick="setSiteTheme('nord')" data-theme-btn="nord" class="theme-pill px-2.5 py-1 rounded-full transition-all">
-                        Nord Slate
-                    </button>
-                    <button type="button" onclick="setSiteTheme('light')" data-theme-btn="light" class="theme-pill px-2.5 py-1 rounded-full transition-all">
-                        Monochrome Light
-                    </button>
-                </div>
-
-                <button onclick="openModal('pro')" class="primary-cta-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:brightness-110 transition-all">
+            <!-- Navigation Actions: Interactive Demo + Get OmniVault -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <a href="/demo/" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border hover:opacity-95 transition-all" style="background-color: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);">
+                    <i data-lucide="play" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
+                    <span class="hidden sm:inline">Interactive Demo</span>
+                    <span class="sm:hidden">Demo</span>
+                </a>
+                <button onclick="openModal('pro')" class="primary-cta-btn inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:brightness-110 transition-all">
                     <span>Get OmniVault</span>
                 </button>
             </div>
@@ -285,13 +229,13 @@
                     <!-- Glowing Pill Badge -->
                     <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border mb-7 shadow-lg" style="background-color: var(--bg-card); border-color: var(--border-strong);">
                         <span class="w-2 h-2 rounded-full animate-pulse shrink-0" style="background-color: var(--accent-secondary);"></span>
-                        <span class="text-xs sm:text-sm font-medium tracking-tight" style="color: var(--text-primary);">
+                        <span class="text-xs sm:text-sm font-medium tracking-normal" style="color: var(--text-primary);">
                             The very first desktop-focused personal knowledge management application for GooglebookOS.
                         </span>
                     </div>
 
                     <!-- Bold Gradient Headline -->
-                    <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-[66px] tracking-tight leading-[1.06] mb-6" style="color: var(--text-primary);">
+                    <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-[64px] tracking-tight leading-[1.08] mb-6" style="color: var(--text-primary);">
                         Your Second Brain, <br class="hidden sm:inline" />
                         <span class="gradient-headline">Built for Desktop.</span>
                     </h1>
@@ -307,19 +251,10 @@
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
                             <span>Get OmniVault Pro — $9.99 One-Time</span>
                         </button>
-                        <a href="/demo/" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-sm border hover:opacity-95 transition-all" style="background-color: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);">
-                            <i data-lucide="play" class="w-4 h-4" style="color: var(--accent-primary);"></i>
-                            <span>Try Interactive Demo</span>
-                        </a>
-                    </div>
-
-                    <!-- Mobile Theme Switcher Bar (Visible on small screens) -->
-                    <div class="flex sm:hidden justify-center mt-4">
-                        <div class="inline-flex items-center p-1 rounded-full border text-xs font-medium" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
-                            <button type="button" onclick="setSiteTheme('tokyo')" data-theme-btn="tokyo" class="theme-pill px-2.5 py-1 rounded-full transition-all font-semibold">Tokyo Night</button>
-                            <button type="button" onclick="setSiteTheme('nord')" data-theme-btn="nord" class="theme-pill px-2.5 py-1 rounded-full transition-all">Nord Slate</button>
-                            <button type="button" onclick="setSiteTheme('light')" data-theme-btn="light" class="theme-pill px-2.5 py-1 rounded-full transition-all">Light</button>
-                        </div>
+                        <button onclick="openModal('free')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-sm border hover:opacity-95 transition-all" style="background-color: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);">
+                            <i data-lucide="download" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+                            <span>Download Now</span>
+                        </button>
                     </div>
                 </div>
 
@@ -327,7 +262,7 @@
                 <div id="features" class="mt-20 scroll-mt-24">
                     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
                         <div>
-                            <span class="text-xs font-mono uppercase tracking-widest font-semibold" style="color: var(--accent-primary);">Full Desktop Capabilities</span>
+                            <span class="font-display text-xs uppercase tracking-wider font-bold" style="color: var(--accent-primary);">Full Desktop Capabilities</span>
                             <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight mt-2" style="color: var(--text-primary);">
                                 Crafted for Serious Desktop Productivity
                             </h2>
@@ -349,9 +284,9 @@
                                     Write clean Markdown source on the left alongside synchronized, formatted preview on the right—complete with <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-primary);">/</code> slash commands and Typewriter Focus mode.
                                 </p>
                             </div>
-                            <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                            <div class="pt-4 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-muted);">
                                 <span>Side-by-Side Sync</span>
-                                <span style="color: var(--accent-primary);">Live Rendering</span>
+                                <span class="font-semibold" style="color: var(--accent-primary);">Live Rendering</span>
                             </div>
                         </div>
 
@@ -366,9 +301,9 @@
                                     Connect ideas effortlessly with <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-secondary);">[[wiki-links]]</code>, explore local and global 2D graphs, and surface unlinked mentions across your entire vault.
                                 </p>
                             </div>
-                            <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                            <div class="pt-4 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-muted);">
                                 <span>2D Physics Graph</span>
-                                <span style="color: var(--accent-secondary);">Backlinks Inspector</span>
+                                <span class="font-semibold" style="color: var(--accent-secondary);">Backlinks Inspector</span>
                             </div>
                         </div>
 
@@ -383,9 +318,9 @@
                                     Hit <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-tertiary);">Ctrl+Shift+P</code> to trigger instant fuzzy action search, create daily journal notes, mount folders, or toggle view modes without leaving the keyboard.
                                 </p>
                             </div>
-                            <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                            <div class="pt-4 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-muted);">
                                 <span>Ctrl+Shift+P Launcher</span>
-                                <span style="color: var(--accent-tertiary);">Zero Mouse Lag</span>
+                                <span class="font-semibold" style="color: var(--accent-tertiary);">Zero Mouse Lag</span>
                             </div>
                         </div>
 
@@ -400,9 +335,9 @@
                                     Your notes live as open, portable <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-primary);">.md</code> files directly on your local drive—zero proprietary cloud lock-in, full offline access, and lifetime portability.
                                 </p>
                             </div>
-                            <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                            <div class="pt-4 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-muted);">
                                 <span>Plain .md Files</span>
-                                <span style="color: var(--accent-primary);">100% Offline Ready</span>
+                                <span class="font-semibold" style="color: var(--accent-primary);">100% Offline Ready</span>
                             </div>
                         </div>
 
@@ -417,9 +352,9 @@
                                     Highlight key insights with vibrant <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-secondary);">[!TIP]</code>, <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-secondary);">[!WARNING]</code>, and <code class="px-1.5 py-0.5 rounded font-mono text-xs" style="background-color: var(--code-bg); color: var(--accent-secondary);">[!IMPORTANT]</code> blocks plus custom YAML frontmatter aliases.
                                 </p>
                             </div>
-                            <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                            <div class="pt-4 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-muted);">
                                 <span>Rich Callout Cards</span>
-                                <span style="color: var(--accent-secondary);">YAML Frontmatter</span>
+                                <span class="font-semibold" style="color: var(--accent-secondary);">YAML Frontmatter</span>
                             </div>
                         </div>
 
@@ -434,9 +369,9 @@
                                     Engineered for instant startup, silky-smooth scrolling across massive vaults, and a fraction of the RAM consumed by bloated browser-wrapped apps.
                                 </p>
                             </div>
-                            <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                            <div class="pt-4 border-t flex items-center justify-between text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-muted);">
                                 <span>Instant Cold Launch</span>
-                                <span style="color: var(--accent-tertiary);">Low RAM Footprint</span>
+                                <span class="font-semibold" style="color: var(--accent-tertiary);">Low RAM Footprint</span>
                             </div>
                         </div>
                     </div>
@@ -450,9 +385,9 @@
                 <div class="theme-card rounded-3xl p-8 sm:p-12 lg:p-14 relative overflow-hidden">
                     <!-- Editorial Narrative Header & Story Copy -->
                     <div class="max-w-3xl space-y-5">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold border" style="background-color: var(--code-bg); border-color: var(--border-strong); color: var(--accent-primary);">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-display font-bold tracking-wide uppercase border" style="background-color: var(--code-bg); border-color: var(--border-strong); color: var(--accent-primary);">
                             <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-                            <span>WHY WE BUILT OMNIVAULT • PDX BYTEWORKS</span>
+                            <span>Why We Built OmniVault &bull; PDX ByteWorks</span>
                         </div>
 
                         <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-tight" style="color: var(--text-primary);">
@@ -479,14 +414,14 @@
                                      class="w-full h-full rounded-[14px] object-cover object-top bg-[#131622]" />
                             </div>
                             <div class="min-w-0">
-                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold mb-1.5" style="background-color: var(--code-bg); color: var(--accent-primary);">
-                                    CO-FOUNDER &amp; DEVELOPER
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold tracking-wide uppercase mb-1.5" style="background-color: var(--code-bg); color: var(--accent-primary);">
+                                    Co-Founder &amp; Developer
                                 </div>
                                 <h3 class="font-display font-extrabold text-xl tracking-tight truncate" style="color: var(--text-primary);">
                                     Nate Effler
                                 </h3>
-                                <p class="text-xs font-mono mt-0.5" style="color: var(--text-muted);">
-                                    PDX ByteWorks • Portland, OR
+                                <p class="text-xs font-medium mt-0.5" style="color: var(--text-muted);">
+                                    PDX ByteWorks &bull; Portland, OR
                                 </p>
                                 <p class="text-xs sm:text-sm leading-relaxed mt-2" style="color: var(--text-secondary);">
                                     Focused on multi-pane desktop ergonomics, keyboard-first speed, and local-first Markdown ownership.
@@ -503,14 +438,14 @@
                                      class="w-full h-full rounded-[14px] object-cover object-top bg-[#131622]" />
                             </div>
                             <div class="min-w-0">
-                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold mb-1.5" style="background-color: var(--code-bg); color: var(--accent-secondary);">
-                                    CO-FOUNDER &amp; DEVELOPER
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold tracking-wide uppercase mb-1.5" style="background-color: var(--code-bg); color: var(--accent-secondary);">
+                                    Co-Founder &amp; Developer
                                 </div>
                                 <h3 class="font-display font-extrabold text-xl tracking-tight truncate" style="color: var(--text-primary);">
                                     Ara Effler
                                 </h3>
-                                <p class="text-xs font-mono mt-0.5" style="color: var(--text-muted);">
-                                    PDX ByteWorks • Co-Builder
+                                <p class="text-xs font-medium mt-0.5" style="color: var(--text-muted);">
+                                    PDX ByteWorks &bull; Co-Builder
                                 </p>
                                 <p class="text-xs sm:text-sm leading-relaxed mt-2" style="color: var(--text-secondary);">
                                     Focused on interactive knowledge graphs, command palette workflows, and studio theme polish.
@@ -522,31 +457,17 @@
             </div>
         </section>
 
-        <!-- 5. INTERACTIVE "LIVE THEME & SHORTCUT STUDIO" -->
+        <!-- 5. INTERACTIVE "SHORTCUT & WORKFLOW STUDIO" -->
         <section id="shortcuts" class="py-24 border-t relative scroll-mt-16" style="border-color: var(--border-subtle);">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
                 <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-xs font-mono uppercase tracking-widest font-semibold" style="color: var(--accent-secondary);">Interactive Studio</span>
+                    <span class="font-display text-xs uppercase tracking-wider font-bold" style="color: var(--accent-secondary);">Interactive Studio</span>
                     <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight mt-2.5 mb-4" style="color: var(--text-primary);">
-                        Test Themes, Hotkeys &amp; Workflows
+                        Test Hotkeys &amp; Workflows
                     </h2>
                     <p class="text-base sm:text-lg" style="color: var(--text-secondary);">
-                        Click any shortcut keycap below (or press it on your keyboard) and switch between OmniVault's built-in themes and real-world workflows.
+                        Click any shortcut keycap below (or press it on your keyboard) and explore OmniVault's real-world workflows.
                     </p>
-                </div>
-
-                <!-- Theme Selector Strip inside Studio -->
-                <div class="flex flex-wrap items-center justify-center gap-2.5 mb-10">
-                    <span class="text-xs font-mono uppercase tracking-wider mr-1" style="color: var(--text-muted);">Live Theme:</span>
-                    <button type="button" onclick="setSiteTheme('tokyo')" data-theme-btn="tokyo" class="theme-pill px-4 py-2 rounded-xl text-xs font-semibold border transition-all" style="border-color: var(--border-subtle);">
-                        Tokyo Night
-                    </button>
-                    <button type="button" onclick="setSiteTheme('nord')" data-theme-btn="nord" class="theme-pill px-4 py-2 rounded-xl text-xs font-semibold border transition-all" style="border-color: var(--border-subtle);">
-                        Nord Slate
-                    </button>
-                    <button type="button" onclick="setSiteTheme('light')" data-theme-btn="light" class="theme-pill px-4 py-2 rounded-xl text-xs font-semibold border transition-all" style="border-color: var(--border-subtle);">
-                        Monochrome Light
-                    </button>
                 </div>
 
                 <!-- Two-Column Studio: Left = Keyboard Shortcut Explorer | Right = Workflow Tabs -->
@@ -558,9 +479,9 @@
                             <div class="flex items-center justify-between mb-6">
                                 <div class="flex items-center gap-2">
                                     <i data-lucide="keyboard" class="w-4 h-4" style="color: var(--accent-primary);"></i>
-                                    <span class="text-xs font-mono uppercase tracking-wider font-bold" style="color: var(--text-primary);">Interactive Shortcut Explorer</span>
+                                    <span class="font-display text-xs uppercase tracking-wide font-bold" style="color: var(--text-primary);">Interactive Shortcut Explorer</span>
                                 </div>
-                                <span class="text-[11px] font-mono" style="color: var(--text-muted);">Click or press keys</span>
+                                <span class="text-xs font-medium" style="color: var(--text-muted);">Click or press keys</span>
                             </div>
 
                             <!-- 4 Clickable Shortcut Triggers -->
@@ -604,12 +525,12 @@
                         </div>
 
                         <!-- Live Mini Preview Box -->
-                        <div class="rounded-2xl p-5 border font-mono text-xs" style="background-color: var(--bg-primary); border-color: var(--border-strong);">
+                        <div class="rounded-2xl p-5 border text-xs" style="background-color: var(--bg-primary); border-color: var(--border-strong);">
                             <div class="flex items-center justify-between pb-3 mb-3 border-b" style="border-color: var(--border-subtle);">
-                                <span id="sc-preview-title" class="font-bold" style="color: var(--accent-primary);">⚡ Command Palette (Ctrl + Shift + P)</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded" style="background-color: var(--code-bg); color: var(--text-secondary);">INSTANT</span>
+                                <span id="sc-preview-title" class="font-display font-bold" style="color: var(--accent-primary);">⚡ Command Palette (Ctrl + Shift + P)</span>
+                                <span class="text-[11px] font-display font-bold tracking-wide px-2.5 py-0.5 rounded" style="background-color: var(--code-bg); color: var(--text-secondary);">INSTANT</span>
                             </div>
-                            <div id="sc-preview-body" class="space-y-2" style="color: var(--text-secondary);">
+                            <div id="sc-preview-body" class="space-y-2 font-mono" style="color: var(--text-secondary);">
                                 <div class="p-2 rounded-lg flex justify-between" style="background-color: var(--code-bg); color: var(--text-primary);">
                                     <span>&gt; Create New Note</span>
                                     <span style="color: var(--accent-primary);">Ctrl+N</span>
@@ -632,7 +553,7 @@
                             <div class="flex items-center justify-between mb-5">
                                 <div class="flex items-center gap-2">
                                     <i data-lucide="briefcase" class="w-4 h-4" style="color: var(--accent-secondary);"></i>
-                                    <span class="text-xs font-mono uppercase tracking-wider font-bold" style="color: var(--text-primary);">Built For How You Work</span>
+                                    <span class="font-display text-xs uppercase tracking-wide font-bold" style="color: var(--text-primary);">Built For How You Work</span>
                                 </div>
                             </div>
 
@@ -661,12 +582,12 @@
                         </div>
 
                         <!-- Sample Rendered Markdown Note Preview -->
-                        <div class="mt-6 rounded-2xl p-5 border font-mono text-xs space-y-2.5" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
-                            <div class="flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
+                        <div class="mt-6 rounded-2xl p-5 border text-xs space-y-2.5" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+                            <div class="flex items-center justify-between text-xs font-medium" style="color: var(--text-muted);">
                                 <span id="wf-file">Vault / Homelab / Proxmox-Cluster.md</span>
-                                <span style="color: var(--accent-secondary);">● Saved Locally</span>
+                                <span class="font-semibold" style="color: var(--accent-secondary);">● Saved Locally</span>
                             </div>
-                            <div id="wf-snippet" class="p-3 rounded-xl leading-relaxed" style="background-color: var(--bg-secondary); color: var(--text-primary);">
+                            <div id="wf-snippet" class="p-3 rounded-xl leading-relaxed font-mono" style="background-color: var(--bg-secondary); color: var(--text-primary);">
                                 <div class="font-bold mb-1" style="color: var(--accent-primary);"># Proxmox Node Setup</div>
                                 <div style="color: var(--text-secondary);">Linked to [[Network-VLANs]] and [[Backup-Schedule]]</div>
                                 <div class="mt-2 px-2.5 py-1.5 rounded border-l-2" style="background-color: var(--code-bg); border-color: var(--accent-secondary); color: var(--text-primary);">
@@ -684,7 +605,7 @@
         <section id="compare" class="py-24 border-t theme-section-alt relative scroll-mt-16">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
                 <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-xs font-mono uppercase tracking-widest font-semibold" style="color: var(--accent-primary);">Side-by-Side Comparison</span>
+                    <span class="font-display text-xs uppercase tracking-wider font-bold" style="color: var(--accent-primary);">Side-by-Side Comparison</span>
                     <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight mt-2.5 mb-4" style="color: var(--text-primary);">
                         Built Different. Priced Honestly.
                     </h2>
@@ -698,13 +619,13 @@
                         <table class="w-full text-left border-collapse min-w-[900px]">
                             <thead>
                                 <tr class="border-b" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
-                                    <th class="py-5 px-6 text-xs font-mono uppercase tracking-wider w-[26%]" style="color: var(--text-muted);">Feature / Capability</th>
+                                    <th class="py-5 px-6 font-display text-xs uppercase tracking-wider font-bold w-[26%]" style="color: var(--text-muted);">Feature / Capability</th>
                                     <th class="py-5 px-5 border-x w-[22%]" style="background-color: var(--code-bg); border-color: var(--border-strong);">
                                         <div class="flex items-center gap-2">
                                             <span class="w-2 h-2 rounded-full" style="background-color: var(--accent-secondary);"></span>
                                             <span class="font-display font-bold text-base" style="color: var(--text-primary);">OmniVault</span>
                                         </div>
-                                        <span class="block text-[11px] font-mono mt-0.5" style="color: var(--accent-primary);">Full Desktop PKM</span>
+                                        <span class="block text-xs font-medium mt-0.5" style="color: var(--accent-primary);">Full Desktop PKM</span>
                                     </th>
                                     <th class="py-5 px-4 text-sm font-semibold w-[13%]" style="color: var(--text-secondary);">Obsidian</th>
                                     <th class="py-5 px-4 text-sm font-semibold w-[13%]" style="color: var(--text-secondary);">Notion</th>
@@ -807,8 +728,8 @@
         <section id="pricing" class="py-24 border-t relative scroll-mt-16" style="border-color: var(--border-subtle);">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
                 <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-semibold border mb-4" style="background-color: var(--code-bg); border-color: var(--border-strong); color: var(--accent-secondary);">
-                        NO SUBSCRIPTIONS • NO RECURRING FEES
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-display text-xs font-bold tracking-wide uppercase border mb-4" style="background-color: var(--code-bg); border-color: var(--border-strong); color: var(--accent-secondary);">
+                        No Subscriptions &bull; No Recurring Fees
                     </span>
                     <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight mb-4" style="color: var(--text-primary);">
                         One-Time Purchase. <span style="color: var(--accent-secondary);">Only $9.99.</span>
@@ -825,11 +746,11 @@
                         <div>
                             <div class="flex items-center justify-between mb-5">
                                 <span class="font-display font-bold text-lg" style="color: var(--text-primary);">OmniVault Core</span>
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono" style="background-color: var(--bg-elevated); color: var(--text-secondary);">FREE FOREVER</span>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-display font-bold tracking-wide uppercase" style="background-color: var(--bg-elevated); color: var(--text-secondary);">Free Forever</span>
                             </div>
                             <div class="flex items-baseline gap-2 mb-3">
-                                <span class="font-display font-black text-4xl sm:text-5xl" style="color: var(--text-primary);">$0</span>
-                                <span class="text-xs font-mono" style="color: var(--text-muted);">/ forever</span>
+                                <span class="font-display font-extrabold text-4xl sm:text-5xl" style="color: var(--text-primary);">$0</span>
+                                <span class="text-xs font-medium" style="color: var(--text-muted);">/ forever</span>
                             </div>
                             <p class="text-sm mb-7" style="color: var(--text-secondary);">
                                 Clean, local-first Markdown editing on GooglebookOS with zero accounts or cloud lock-in.
@@ -862,8 +783,8 @@
 
                     <!-- Pro Lifetime Tier ($9.99) -->
                     <div class="theme-card rounded-3xl p-8 sm:p-9 flex flex-col justify-between relative" style="border-color: var(--border-strong); box-shadow: 0 24px 70px -15px var(--accent-glow);">
-                        <div class="primary-cta-btn absolute -top-3.5 right-7 px-3.5 py-1 rounded-full font-mono text-[11px] font-bold">
-                            LIFETIME LICENSE • PAY ONCE
+                        <div class="primary-cta-btn absolute -top-3.5 right-7 px-3.5 py-1 rounded-full font-display text-[11px] font-bold tracking-wide uppercase">
+                            Lifetime License &bull; Pay Once
                         </div>
 
                         <div>
@@ -872,12 +793,12 @@
                                     OmniVault Pro
                                     <i data-lucide="sparkles" class="w-4 h-4" style="color: var(--accent-secondary);"></i>
                                 </span>
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold" style="background-color: var(--code-bg); color: var(--accent-secondary);">ONE-TIME</span>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-display font-bold tracking-wide uppercase" style="background-color: var(--code-bg); color: var(--accent-secondary);">One-Time</span>
                             </div>
 
                             <div class="flex items-baseline gap-3 mb-3">
-                                <span class="font-display font-black text-5xl sm:text-6xl tracking-tight" style="color: var(--text-primary);">$9.99</span>
-                                <span class="text-xs font-mono uppercase font-bold" style="color: var(--accent-secondary);">one-time purchase</span>
+                                <span class="font-display font-extrabold text-5xl sm:text-6xl tracking-tight" style="color: var(--text-primary);">$9.99</span>
+                                <span class="font-display text-xs uppercase font-bold tracking-wide" style="color: var(--accent-secondary);">one-time purchase</span>
                             </div>
                             <p class="text-sm mb-7" style="color: var(--text-secondary);">
                                 Unlock every desktop power feature permanently—no subscriptions, no renewal fees, ever.
@@ -920,8 +841,8 @@
                             <h3 class="font-display font-bold text-base sm:text-lg" style="color: var(--text-primary);">3-Year Cost of Ownership Comparison</h3>
                             <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">Stop renting your workspace every month. Save $240–$350+ over 3 years.</p>
                         </div>
-                        <span class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-full font-mono text-xs font-bold border" style="background-color: var(--code-bg); border-color: var(--border-strong); color: var(--accent-secondary);">
-                            SAVE UP TO 97%
+                        <span class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-full font-display text-xs font-bold tracking-wide uppercase border" style="background-color: var(--code-bg); border-color: var(--border-strong); color: var(--accent-secondary);">
+                            Save Up To 97%
                         </span>
                     </div>
 
@@ -929,7 +850,7 @@
                         <div>
                             <div class="flex justify-between text-xs font-medium mb-1.5">
                                 <span class="font-bold" style="color: var(--text-primary);">OmniVault Pro (One-Time Lifetime License)</span>
-                                <span class="font-mono font-bold" style="color: var(--accent-secondary);">$9.99 total</span>
+                                <span class="font-semibold" style="color: var(--accent-secondary);">$9.99 total</span>
                             </div>
                             <div class="w-full h-3 rounded-full overflow-hidden p-0.5 border" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
                                 <div class="h-full rounded-full" style="width: 4%; min-width: 18px; background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));"></div>
@@ -938,8 +859,8 @@
 
                         <div>
                             <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span style="color: var(--text-secondary);">Typical PKM / Sync Add-On ($8/mo × 36 months)</span>
-                                <span class="font-mono" style="color: var(--text-secondary);">$288.00</span>
+                                <span style="color: var(--text-secondary);">Typical PKM / Sync Add-On ($8/mo &times; 36 months)</span>
+                                <span style="color: var(--text-secondary);">$288.00</span>
                             </div>
                             <div class="w-full h-3 rounded-full overflow-hidden p-0.5 border" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
                                 <div class="h-full rounded-full opacity-55" style="width: 80%; background-color: var(--text-muted);"></div>
@@ -948,8 +869,8 @@
 
                         <div>
                             <div class="flex justify-between text-xs font-medium mb-1.5">
-                                <span style="color: var(--text-secondary);">Cloud Subscription Workspace ($10/mo × 36 months)</span>
-                                <span class="font-mono" style="color: var(--text-secondary);">$360.00</span>
+                                <span style="color: var(--text-secondary);">Cloud Subscription Workspace ($10/mo &times; 36 months)</span>
+                                <span style="color: var(--text-secondary);">$360.00</span>
                             </div>
                             <div class="w-full h-3 rounded-full overflow-hidden p-0.5 border" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
                                 <div class="h-full rounded-full opacity-40" style="width: 100%; background-color: var(--text-muted);"></div>
@@ -966,13 +887,17 @@
     <footer class="border-t py-12" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
             <div class="space-y-2.5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-lg p-[1px]" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
-                        <div class="w-full h-full rounded-[7px] flex items-center justify-center" style="background-color: var(--bg-primary);">
-                            <i data-lucide="layers" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
-                        </div>
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 rounded-lg shrink-0 shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="64" height="64" rx="15" fill="#0F172A"/>
+                        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(136, 192, 208, 0.28)" stroke-width="1.5"/>
+                        <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linejoin="round"/>
+                        <polyline points="23.5,27.5 32,37.5 40.5,27.5" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="flex flex-col">
+                        <span class="font-display font-extrabold text-base leading-none" style="color: var(--text-primary);">OmniVault</span>
+                        <span class="font-sans text-[10px] font-semibold tracking-wider uppercase mt-0.5" style="color: var(--text-muted);">Desktop Workspace</span>
                     </div>
-                    <span class="font-display font-bold text-base" style="color: var(--text-primary);">OmniVault</span>
                 </div>
                 <p class="text-xs sm:text-sm max-w-md" style="color: var(--text-secondary);">
                     The very first desktop-focused personal knowledge management application for GooglebookOS.
@@ -1000,18 +925,18 @@
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
 
-            <div id="modal-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold mb-4 border"></div>
+            <div id="modal-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-display font-bold tracking-wide uppercase mb-4 border"></div>
             <h3 id="modal-heading" class="font-display font-extrabold text-2xl mb-2" style="color: var(--text-primary);"></h3>
             <p id="modal-description" class="text-sm leading-relaxed mb-6" style="color: var(--text-secondary);"></p>
 
-            <div class="p-4 rounded-2xl border font-mono text-xs space-y-2 mb-6" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div class="p-4 rounded-2xl border text-xs space-y-2 mb-6" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
                 <div class="flex justify-between" style="color: var(--text-muted);">
                     <span>Application</span>
-                    <span style="color: var(--text-primary);">OmniVault for GooglebookOS</span>
+                    <span class="font-medium" style="color: var(--text-primary);">OmniVault for GooglebookOS</span>
                 </div>
                 <div class="flex justify-between" style="color: var(--text-muted);">
                     <span>Studio</span>
-                    <span style="color: var(--accent-primary);">PDX ByteWorks</span>
+                    <span class="font-medium" style="color: var(--accent-primary);">PDX ByteWorks</span>
                 </div>
                 <div class="flex justify-between pt-2 border-t" style="border-color: var(--border-subtle); color: var(--text-muted);">
                     <span>Total Price</span>
@@ -1021,7 +946,7 @@
 
             <form onsubmit="submitModalForm(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-mono mb-1.5" style="color: var(--text-muted);">Email for installer &amp; activation key</label>
+                    <label class="block text-xs font-medium mb-1.5" style="color: var(--text-muted);">Email for installer &amp; activation key</label>
                     <input type="email" required placeholder="you@googlebookos.dev" class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none" style="background-color: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);" />
                 </div>
                 <button type="submit" id="modal-cta" class="primary-cta-btn w-full py-3.5 px-5 rounded-xl font-bold text-sm hover:brightness-110 transition-all">
@@ -1046,27 +971,7 @@
         lucide.createIcons();
 
         /* =========================================================
-           1. LIVE THEME SWITCHER (TOKYO NIGHT / NORD SLATE / LIGHT)
-           ========================================================= */
-        function setSiteTheme(themeName) {
-            document.documentElement.setAttribute('data-theme', themeName);
-            document.querySelectorAll('.theme-pill').forEach((btn) => {
-                const isActive = btn.getAttribute('data-theme-btn') === themeName;
-                if (isActive) {
-                    btn.style.backgroundColor = 'var(--accent-primary)';
-                    btn.style.color = 'var(--cta-text)';
-                    btn.classList.add('font-bold', 'shadow-sm');
-                } else {
-                    btn.style.backgroundColor = 'transparent';
-                    btn.style.color = 'var(--text-secondary)';
-                    btn.classList.remove('font-bold', 'shadow-sm');
-                }
-            });
-        }
-        setSiteTheme('tokyo');
-
-        /* =========================================================
-           2. MOUSE-TRACKING RADIAL SPOTLIGHT ON BENTO CARDS
+           1. MOUSE-TRACKING RADIAL SPOTLIGHT ON BENTO CARDS
            ========================================================= */
         document.querySelectorAll('.spotlight-card').forEach((card) => {
             card.addEventListener('mousemove', (e) => {
@@ -1079,7 +984,7 @@
         });
 
         /* =========================================================
-           3. INTERACTIVE KNOWLEDGE GRAPH CONSTELLATION CANVAS
+           2. INTERACTIVE KNOWLEDGE GRAPH CONSTELLATION CANVAS
            ========================================================= */
         (function initConstellation() {
             const canvas = document.getElementById('constellation-canvas');
@@ -1129,9 +1034,9 @@
             function draw() {
                 ctx.clearRect(0, 0, width, height);
                 const styles = getComputedStyle(document.documentElement);
-                const nodeColor = styles.getPropertyValue('--canvas-node').trim() || 'rgba(122,162,247,0.8)';
-                const edgeColor = styles.getPropertyValue('--canvas-edge').trim() || 'rgba(122,162,247,0.2)';
-                const labelColor = styles.getPropertyValue('--canvas-label').trim() || 'rgba(169,177,214,0.5)';
+                const nodeColor = styles.getPropertyValue('--canvas-node').trim() || 'rgba(136,192,208,0.85)';
+                const edgeColor = styles.getPropertyValue('--canvas-edge').trim() || 'rgba(136,192,208,0.24)';
+                const labelColor = styles.getPropertyValue('--canvas-label').trim() || 'rgba(216,222,233,0.55)';
 
                 for (let i = 0; i < nodes.length; i++) {
                     const n = nodes[i];
@@ -1171,7 +1076,7 @@
                     ctx.fill();
 
                     if (n.label) {
-                        ctx.font = '11px "JetBrains Mono", monospace';
+                        ctx.font = '11px "Inter", sans-serif';
                         ctx.fillStyle = labelColor;
                         ctx.fillText(n.label, n.x + 8, n.y + 4);
                     }
@@ -1183,7 +1088,7 @@
         })();
 
         /* =========================================================
-           4. INTERACTIVE SHORTCUT EXPLORER & WORKFLOW TABS
+           3. INTERACTIVE SHORTCUT EXPLORER & WORKFLOW TABS
            ========================================================= */
         const shortcutsData = [
             {
@@ -1294,17 +1199,17 @@
             imgEl.dataset.fallbackApplied = 'true';
             const svg = `
                 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-                    <rect width="200" height="200" fill="#131622"/>
-                    <circle cx="100" cy="78" r="34" fill="#334155"/>
-                    <path d="M46 184 C46 144 154 144 154 184 Z" fill="#10B981"/>
-                    <text x="100" y="86" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="26" font-weight="800">${initials}</text>
+                    <rect width="200" height="200" fill="#1B2028"/>
+                    <circle cx="100" cy="78" r="34" fill="#3B4252"/>
+                    <path d="M46 184 C46 144 154 144 154 184 Z" fill="#88C0D0"/>
+                    <text x="100" y="86" text-anchor="middle" fill="#ECEFF4" font-family="sans-serif" font-size="26" font-weight="800">${initials}</text>
                 </svg>
             `;
             imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
         }
 
         /* =========================================================
-           6. KEYBOARD LISTENERS & SCROLL REVEAL OBSERVER
+           4. KEYBOARD LISTENERS & SCROLL REVEAL OBSERVER
            ========================================================= */
         document.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -1341,7 +1246,7 @@
         document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
         /* =========================================================
-           7. CHECKOUT / DOWNLOAD MODAL
+           5. CHECKOUT / DOWNLOAD MODAL
            ========================================================= */
         function openModal(tier) {
             const modal = document.getElementById('checkout-modal');
@@ -1355,7 +1260,7 @@
                 pill.style.backgroundColor = 'var(--code-bg)';
                 pill.style.borderColor = 'var(--border-strong)';
                 pill.style.color = 'var(--accent-secondary)';
-                pill.textContent = '★ LIFETIME PRO LICENSE';
+                pill.textContent = '★ Lifetime Pro License';
                 heading.textContent = 'Get OmniVault Pro — $9.99';
                 desc.textContent = 'Unlock the complete desktop PKM workspace—including Interactive Knowledge Graph, Split-Pane Live Preview, Command Palette, and Studio Themes—for a single $9.99 one-time payment.';
                 total.textContent = '$9.99 One-Time (Lifetime)';
@@ -1364,7 +1269,7 @@
                 pill.style.backgroundColor = 'var(--code-bg)';
                 pill.style.borderColor = 'var(--border-strong)';
                 pill.style.color = 'var(--accent-primary)';
-                pill.textContent = 'FREE DESKTOP EDITION';
+                pill.textContent = 'Free Desktop Edition';
                 heading.textContent = 'Download OmniVault Core';
                 desc.textContent = 'Start organizing your notes with the very first desktop-focused personal knowledge management application for GooglebookOS.';
                 total.textContent = '$0.00 (Free Forever)';

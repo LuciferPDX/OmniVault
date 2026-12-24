@@ -14,6 +14,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Stripe.js (Dahlia) — loaded directly from Stripe, never bundled -->
+    <script src="https://js.stripe.com/dahlia/stripe.js"></script>
 
     <script>
         tailwind.config = {
@@ -957,7 +959,7 @@
 
     <!-- DOWNLOAD / PRO UNLOCK MODAL -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md" onclick="closeModal()">
-        <div class="rounded-3xl max-w-md w-full p-6 sm:p-8 relative shadow-2xl border" style="background-color: var(--bg-card-solid); border-color: var(--border-strong);" onclick="event.stopPropagation()">
+        <div class="rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl border" style="background-color: var(--bg-card-solid); border-color: var(--border-strong);" onclick="event.stopPropagation()">
             <button onclick="closeModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg flex items-center justify-center border transition-colors" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-secondary);" aria-label="Close modal">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -981,7 +983,7 @@
                 </div>
             </div>
 
-            <form onsubmit="submitModalForm(event)" class="space-y-3">
+            <form id="free-download-form" onsubmit="submitModalForm(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium mb-1.5" style="color: var(--text-muted);">Email for installer &amp; activation key</label>
                     <input type="email" required placeholder="you@googlebookos.dev" class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none" style="background-color: var(--bg-primary); border-color: var(--border-subtle); color: var(--text-primary);" />
@@ -990,6 +992,14 @@
                     Continue
                 </button>
             </form>
+
+            <div id="stripe-checkout-section" class="hidden space-y-3">
+                <p id="checkout-loading" class="text-xs text-center py-4" style="color: var(--text-muted);">Loading secure checkout…</p>
+                <div id="checkout-error" class="hidden p-3.5 rounded-xl border text-xs leading-relaxed" style="background-color: rgba(223, 27, 65, 0.12); border-color: rgba(223, 27, 65, 0.4); color: #fecdd3;"></div>
+                <div id="checkout-form-wrapper" class="hidden bg-white rounded-2xl p-4">
+                    <div id="checkout-form"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1285,6 +1295,143 @@
         /* =========================================================
            5. CHECKOUT / DOWNLOAD MODAL
            ========================================================= */
+        const STRIPE_APPEARANCE = {
+            theme: "stripe",
+            labels: "auto",
+            inputs: "spaced",
+            variables: {
+                borderRadius: "4px",
+                colorBackground: "#ffffff",
+                colorDanger: "#df1b41",
+                colorPrimary: "#0570de",
+                colorSuccess: "#00c853",
+                colorText: "#30313d",
+                fontFamily: "default",
+                fontSizeBase: "16px",
+                spacingUnit: "4px"
+            }
+        };
+
+        let stripePromise = null;
+        let activeStripeForm = null;
+        let checkoutMountToken = 0;
+
+        function getStripeInstance() {
+            if (!stripePromise) {
+                stripePromise = fetch('/api/config')
+                    .then(async (response) => {
+                        const config = await response.json().catch(() => ({}));
+                        if (!response.ok || !config.publishableKey || config.publishableKey === 'pk_test_...') {
+                            throw new Error('Stripe publishable key is not configured. Set STRIPE_PUBLISHABLE_KEY in .env (see STRIPE_INTEGRATION_TODO.md).');
+                        }
+                        if (typeof window.Stripe !== 'function') {
+                            throw new Error('Stripe.js failed to load.');
+                        }
+                        return window.Stripe(config.publishableKey);
+                    })
+                    .catch((err) => {
+                        stripePromise = null;
+                        throw err;
+                    });
+            }
+            return stripePromise;
+        }
+
+        function showCheckoutError(message) {
+            const loading = document.getElementById('checkout-loading');
+            const errorEl = document.getElementById('checkout-error');
+            const wrapper = document.getElementById('checkout-form-wrapper');
+            loading.classList.add('hidden');
+            wrapper.classList.add('hidden');
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
+        }
+
+        function unmountStripeCheckout() {
+            checkoutMountToken += 1;
+            if (activeStripeForm) {
+                try {
+                    if (typeof activeStripeForm.unmount === 'function') activeStripeForm.unmount();
+                    if (typeof activeStripeForm.destroy === 'function') activeStripeForm.destroy();
+                } catch (err) {
+                    console.warn('Error unmounting Stripe form:', err);
+                }
+                activeStripeForm = null;
+            }
+            const container = document.getElementById('checkout-form');
+            if (container) container.innerHTML = '';
+        }
+
+        async function mountStripeCheckout() {
+            const token = ++checkoutMountToken;
+            const loading = document.getElementById('checkout-loading');
+            const errorEl = document.getElementById('checkout-error');
+            const wrapper = document.getElementById('checkout-form-wrapper');
+
+            loading.classList.remove('hidden');
+            errorEl.classList.add('hidden');
+            errorEl.textContent = '';
+            wrapper.classList.add('hidden');
+
+            try {
+                const stripe = await getStripeInstance();
+                if (token !== checkoutMountToken) return;
+
+                const clientSecret = fetch('/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                }).then(async (response) => {
+                    const json = await response.json().catch(() => ({}));
+                    if (!response.ok || !json.client_secret) {
+                        throw new Error(json.error || 'Unable to create checkout session.');
+                    }
+                    return json.client_secret;
+                });
+
+                const checkout = stripe.initCheckoutFormSdk({
+                    clientSecret,
+                    appearance: STRIPE_APPEARANCE,
+                });
+
+                const form = checkout.createForm({ layout: 'expanded' });
+                form.mount('#checkout-form');
+                activeStripeForm = form;
+
+                // Ensure clientSecret errors are surfaced cleanly rather than unhandled.
+                await clientSecret;
+                const loadActionsResult = await checkout.loadActions();
+                if (token !== checkoutMountToken) {
+                    try {
+                        if (typeof form.unmount === 'function') form.unmount();
+                        if (typeof form.destroy === 'function') form.destroy();
+                    } catch (_) {}
+                    if (activeStripeForm === form) activeStripeForm = null;
+                    return;
+                }
+
+                if (loadActionsResult.type === 'success') {
+                    loading.classList.add('hidden');
+                    wrapper.classList.remove('hidden');
+                    form.on('confirm', async (event) => {
+                        try {
+                            await loadActionsResult.actions.confirm({ formConfirmEvent: event });
+                        } catch (error) {
+                            console.error('Payment confirmation error:', error);
+                            showCheckoutError(error?.message || 'Payment confirmation failed. Please try again.');
+                        }
+                    });
+                } else {
+                    const errMessage = loadActionsResult.error?.message || 'Unable to initialize Stripe Checkout form.';
+                    unmountStripeCheckout();
+                    showCheckoutError(errMessage);
+                }
+            } catch (error) {
+                if (token !== checkoutMountToken) return;
+                console.error('Stripe Checkout initialization error:', error);
+                showCheckoutError(error?.message || 'Unable to load Stripe Checkout.');
+            }
+        }
+
         function openModal(tier) {
             const modal = document.getElementById('checkout-modal');
             const pill = document.getElementById('modal-pill');
@@ -1292,6 +1439,10 @@
             const desc = document.getElementById('modal-description');
             const total = document.getElementById('modal-total');
             const cta = document.getElementById('modal-cta');
+            const freeForm = document.getElementById('free-download-form');
+            const stripeSection = document.getElementById('stripe-checkout-section');
+
+            unmountStripeCheckout();
 
             if (tier === 'pro') {
                 pill.style.backgroundColor = 'var(--code-bg)';
@@ -1302,6 +1453,11 @@
                 desc.textContent = 'Unlock the complete desktop PKM workspace—including Interactive Knowledge Graph, Split-Pane Live Preview, Command Palette, and Studio Themes—for a single $9.99 one-time payment.';
                 total.textContent = '$9.99 One-Time (Lifetime)';
                 cta.textContent = 'Unlock Pro Lifetime ($9.99)';
+                freeForm.classList.add('hidden');
+                stripeSection.classList.remove('hidden');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                mountStripeCheckout();
             } else {
                 pill.style.backgroundColor = 'var(--code-bg)';
                 pill.style.borderColor = 'var(--border-strong)';
@@ -1311,14 +1467,16 @@
                 desc.textContent = 'Start organizing your notes with the very first desktop-focused personal knowledge management application for GooglebookOS.';
                 total.textContent = '$0.00 (Free Forever)';
                 cta.textContent = 'Get GooglebookOS Installer';
+                stripeSection.classList.add('hidden');
+                freeForm.classList.remove('hidden');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
             }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
         }
 
         function closeModal() {
             const modal = document.getElementById('checkout-modal');
+            unmountStripeCheckout();
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }

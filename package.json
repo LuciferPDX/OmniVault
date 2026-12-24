@@ -1,0 +1,14 @@
+{
+  "name": "omnivault-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "stripe": "^23.4.0"
+  }
+}

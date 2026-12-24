@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nord">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Status — OmniVault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-primary: #1B2028;
+            --bg-card-solid: #2E3440;
+            --border-strong: rgba(136, 192, 208, 0.42);
+            --border-subtle: rgba(216, 222, 233, 0.11);
+            --text-primary: #ECEFF4;
+            --text-secondary: #D8DEE9;
+            --text-muted: #9AA5B8;
+            --accent-primary: #88C0D0;
+            --accent-secondary: #A3BE8C;
+            --cta-text: #1B2028;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <main class="max-w-md w-full rounded-3xl p-8 border shadow-2xl text-center" style="background-color: var(--bg-card-solid); border-color: var(--border-strong);">
+        <div id="status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide mb-5 border" style="border-color: var(--border-strong); color: var(--accent-primary);">
+            Checking Status
+        </div>
+        <h1 id="status-heading" class="text-2xl font-extrabold mb-3" style="color: var(--text-primary);">
+            Verifying your payment…
+        </h1>
+        <p id="status-message" class="text-sm leading-relaxed mb-7" style="color: var(--text-secondary);">
+            Please wait a moment while we confirm your OmniVault Pro Checkout Session.
+        </p>
+
+        <div id="license-key-card" class="hidden rounded-2xl p-5 border mb-6 text-center" style="background-color: var(--bg-primary); border-color: var(--accent-secondary);">
+            <div class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color: var(--accent-secondary);">
+                Your OmniVault Pro License Key
+            </div>
+            <div id="license-key-value" class="font-mono text-xl sm:text-2xl font-bold tracking-wider select-all break-all mb-4" style="color: var(--text-primary);"></div>
+            <button id="copy-key-btn" type="button" class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wide transition-all hover:brightness-110" style="background-color: var(--accent-secondary); color: var(--cta-text);">
+                Copy Key
+            </button>
+            <p class="text-xs mt-3 leading-relaxed" style="color: var(--text-muted);">
+                Paste this key into <strong style="color: var(--text-secondary);">OmniVault</strong> to activate Pro.
+            </p>
+        </div>
+
+        <button id="retry-btn" type="button" class="hidden inline-flex items-center justify-center w-full py-3 px-5 rounded-xl font-bold text-sm mb-3 border transition-all hover:brightness-110" style="background-color: var(--bg-primary); border-color: var(--border-strong); color: var(--accent-primary);">
+            Check Again
+        </button>
+
+        <div id="session-details" class="hidden text-xs rounded-2xl p-4 border mb-7 text-left space-y-2" style="background-color: var(--bg-primary); border-color: var(--border-subtle);">
+            <div class="flex justify-between gap-3">
+                <span style="color: var(--text-muted);">Session ID</span>
+                <span id="detail-session-id" class="font-mono truncate" style="color: var(--text-primary);"></span>
+            </div>
+            <div id="detail-email-row" class="hidden flex justify-between gap-3">
+                <span style="color: var(--text-muted);">Receipt Email</span>
+                <span id="detail-email" style="color: var(--text-primary);"></span>
+            </div>
+            <div class="flex justify-between gap-3">
+                <span style="color: var(--text-muted);">Payment Status</span>
+                <span id="detail-payment-status" class="font-semibold" style="color: var(--accent-secondary);"></span>
+            </div>
+        </div>
+        <a href="/" class="inline-flex items-center justify-center w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-all hover:brightness-110" style="background-color: var(--accent-primary); color: var(--cta-text);">
+            Return to OmniVault
+        </a>
+    </main>
+
+    <script>
+        (function initReturnPage() {
+            const MAX_RETRIES = 10;
+            const RETRY_DELAY_MS = 2000;
+
+            const badge = document.getElementById('status-badge');
+            const heading = document.getElementById('status-heading');
+            const message = document.getElementById('status-message');
+            const licenseCard = document.getElementById('license-key-card');
+            const licenseValue = document.getElementById('license-key-value');
+            const copyBtn = document.getElementById('copy-key-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            const details = document.getElementById('session-details');
+            const detailSessionId = document.getElementById('detail-session-id');
+            const detailEmailRow = document.getElementById('detail-email-row');
+            const detailEmail = document.getElementById('detail-email');
+            const detailPaymentStatus = document.getElementById('detail-payment-status');
+
+            const params = new URLSearchParams(window.location.search);
+            const sessionId = params.get('session_id');
+            let retryTimer = null;
+
+            async function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                }
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+
+            copyBtn.addEventListener('click', async () => {
+                const key = licenseValue.textContent.trim();
+                if (!key) return;
+                try {
+                    await copyText(key);
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copy Key';
+                    }, 2000);
+                } catch (_) {
+                    copyBtn.textContent = 'Copy Failed — Select Key';
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copy Key';
+                    }, 2500);
+                }
+            });
+
+            retryBtn.addEventListener('click', () => {
+                retryBtn.classList.add('hidden');
+                checkSessionStatus(0);
+            });
+
+            async function checkSessionStatus(attempt) {
+                if (retryTimer) {
+                    clearTimeout(retryTimer);
+                    retryTimer = null;
+                }
+
+                if (!sessionId) {
+                    badge.textContent = 'Missing Session';
+                    badge.style.color = '#EBCB8B';
+                    heading.textContent = 'No Checkout Session found';
+                    message.textContent = 'This page requires a session_id parameter from Stripe Checkout.';
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/session-status?session_id=${encodeURIComponent(sessionId)}`);
+                    const data = await response.json().catch(() => ({}));
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Unable to verify your payment status.');
+                    }
+
+                    if (data.status === 'pending') {
+                        badge.textContent = 'Finalizing License';
+                        badge.style.color = '#88C0D0';
+                        heading.textContent = 'Minting your license key…';
+
+                        if (attempt < MAX_RETRIES) {
+                            message.textContent = `Your payment succeeded! Generating your OmniVault Pro key (check ${attempt + 1} of ${MAX_RETRIES})…`;
+                            retryTimer = setTimeout(() => checkSessionStatus(attempt + 1), RETRY_DELAY_MS);
+                        } else {
+                            badge.textContent = 'Still Processing';
+                            badge.style.color = '#EBCB8B';
+                            heading.textContent = 'Almost there';
+                            message.textContent = 'Your payment was received, and your license key is still being finalized. Please refresh in a moment or check your email receipt.';
+                            retryBtn.classList.remove('hidden');
+                        }
+                        return;
+                    }
+
+                    const customerEmail = data.customerEmail || data.customer_email || null;
+                    detailSessionId.textContent = sessionId;
+                    if (customerEmail) {
+                        detailEmail.textContent = customerEmail;
+                        detailEmailRow.classList.remove('hidden');
+                    }
+
+                    if (data.status === 'complete' && data.licenseKey) {
+                        badge.textContent = 'Payment Confirmed';
+                        badge.style.color = '#A3BE8C';
+                        heading.textContent = 'Welcome to OmniVault Pro!';
+                        message.textContent = customerEmail
+                            ? `Your lifetime license purchase is complete. Copy your key below to unlock Pro (receipt email: ${customerEmail}).`
+                            : 'Your lifetime license purchase is complete. Copy your key below to unlock Pro.';
+                        licenseValue.textContent = data.licenseKey;
+                        licenseCard.classList.remove('hidden');
+                        detailPaymentStatus.textContent = 'paid';
+                        details.classList.remove('hidden');
+                    } else if (data.status === 'complete') {
+                        badge.textContent = 'Processing';
+                        badge.style.color = '#EBCB8B';
+                        heading.textContent = 'Payment processing';
+                        message.textContent = 'Your checkout session is complete and payment is currently being processed.';
+                        detailPaymentStatus.textContent = data.payment_status || data.status || 'complete';
+                        details.classList.remove('hidden');
+                    } else {
+                        badge.textContent = 'Incomplete';
+                        badge.style.color = '#EBCB8B';
+                        heading.textContent = 'Checkout not completed';
+                        message.textContent = 'Your payment was not completed. You can return to OmniVault to try again.';
+                        detailPaymentStatus.textContent = data.payment_status || data.status || 'unknown';
+                        details.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    badge.textContent = 'Error';
+                    badge.style.color = '#BF616A';
+                    heading.textContent = 'Could not verify payment';
+                    message.textContent = err.message || 'An unexpected error occurred while checking your session.';
+                }
+            }
+
+            checkSessionStatus(0);
+        })();
+    </script>
+</body>
+</html>

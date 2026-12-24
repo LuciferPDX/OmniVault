@@ -1,0 +1,4 @@
+node_modules/
+.env
+demo/node_modules/
+demo/dist/
